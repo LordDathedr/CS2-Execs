@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>CS2 utility playbook</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1a1e);--ink:light-dark(#10262c,#eef4f4);--soft:light-dark(#4a5f65,#a5b9bd);--zone:light-dark(#e9eeee,#172a30);--line:light-dark(#c3cfd1,#33494f);--band:light-dark(#17434d,#12343c);--hot:light-dark(#c93418,#ff7a5f);--onhot:light-dark(#fff,#23100b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.05;margin:0;font-weight:700}
+h2{font-size:32px}h3{font-size:22px}p{margin:0}
+button,select,input,textarea{font:inherit;color:inherit;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--bg);padding:8px 12px}
+button,label.btn{cursor:pointer;font-weight:600}input,select,textarea{width:100%}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.go{background:var(--hot);border-color:var(--hot);color:var(--onhot)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border-radius:6px;text-decoration:none;font-weight:600}
+[hidden]{display:none!important}
+.wrap{max-width:1240px;margin:auto;padding-inline:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sp{justify-content:space-between}
+.scroll{overflow-x:auto;display:flex;gap:4px}.scroll>*{flex:none}
+.soft{color:var(--soft)}svg.i{width:26px;height:26px;flex:none;display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--band);color:#fff;padding-top:16px}
+header h1{font-size:32px}header select{width:auto;background:#fff;color:#10262c;border:0}
+header .row label{font-weight:500}
+#maps{margin-top:12px}#maps button{background:none;border:0;color:#fff;border-radius:6px 6px 0 0;font:600 20px "Barlow Condensed","Arial Narrow",sans-serif;padding:8px 14px}
+#maps [aria-pressed=true]{background:var(--bg);color:var(--ink)}
+#tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-block:12px}
+#tabs button[aria-pressed=true],.seg [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#note{background:var(--zone);padding:12px 16px;border-radius:6px;margin-bottom:12px}
+</style>
+<header><div class="wrap"><div class="row sp"><h1>CS2 utility playbook</h1><div class="row"><label for="me">I'm</label><select id="me"></select><button id="team" style="background:none;color:#fff;border-color:#fff8">Roster</button></div></div>
+<nav class="scroll" id="maps" aria-label="Maps"></nav></div></header>
+<div class="wrap"><nav id="tabs" aria-label="Views"></nav><p id="note" role="status" hidden></p></div>
+<section class="wrap" id="gate" hidden><form class="d" id="gform" style="display:grid;gap:14px;max-width:420px;padding-block:32px"><h2>Join the team</h2><div class="f"><label for="code">Team passcode</label><input id="code" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="60"></div><p class="err" id="gerr" role="alert" hidden></p><button class="go" type="submit">Open playbook</button></form></section>
+<style>
+.two{display:grid;gap:20px;padding-bottom:48px}
+@media(min-width:900px){.two{grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:start}}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{display:flex;align-items:center;gap:6px;padding:6px 12px}
+.stage{overflow:auto;background:#1c2b30;border-radius:8px;max-height:82vh;position:relative}
+.in{position:relative}.in img{display:block;width:100%;filter:brightness(.78) saturate(.7)}
+.placing .in{cursor:crosshair}.placing .pin{pointer-events:none;opacity:.5}
+.pin{position:absolute;transform:translate(-50%,-50%);width:46px;height:46px;min-height:0;padding:0;border:0;background:none;display:grid;place-items:center}
+.pin svg{width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #fff,0 0 0 5px #000,0 2px 8px 6px #0009}.pin:hover,.pin:focus-visible{z-index:2}
+.pin b{position:absolute;top:46px;background:#10262c;color:#fff;font-size:13px;line-height:1;padding:3px 5px;border-radius:4px;white-space:nowrap}
+.none{aspect-ratio:1;max-height:62vh;width:100%;display:grid;place-content:center;justify-items:center;text-align:center;gap:12px;padding:24px;color:#fff;background:repeating-linear-gradient(0deg,#ffffff12 0 1px,#0000 1px 12.5%),repeating-linear-gradient(90deg,#ffffff12 0 1px,#0000 1px 12.5%),#1c3a42}
+.none p{max-width:36ch}
+.list{list-style:none;margin:0;padding:0}.list>li{border-top:1px solid var(--line);padding:10px 0;display:flex;gap:10px;align-items:center}
+.list .t{flex:1}.list .t>b{display:block;line-height:1.25}.list .t span{font-size:14px;color:var(--soft)}
+.open{background:none;border:0;padding:0;text-align:start;display:flex;gap:10px;align-items:center;flex:1}
+.how{color:var(--hot);font-weight:600;white-space:nowrap;min-height:44px;display:inline-flex;align-items:center}
+.stack>*+*{margin-top:12px}.empty{background:var(--zone);border-radius:8px;padding:24px 16px}
+.ex{background:var(--zone);border-radius:8px;padding:16px;margin-bottom:16px}
+.jobs{display:grid;gap:12px;margin-top:14px}@media(min-width:700px){.jobs{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}
+.job{background:var(--bg);border-radius:6px;padding:12px}.job.mine{outline:3px solid var(--hot)}
+.job .how,.job .open{min-height:36px}.job .u{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.bar{height:12px;background:var(--line);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--hot)}
+.late{color:var(--hot)!important;font-weight:600}
+dialog{border:0;border-radius:12px;padding:20px;width:min(560px,calc(100vw - 24px));max-height:88vh;overflow:auto;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0009}
+dialog form,dialog .d{display:grid;gap:14px}.f{display:grid;gap:4px}.f>label,legend{font-weight:600;padding:0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+fieldset{border:1px solid var(--line);border-radius:8px;padding:12px;margin:0;display:grid;gap:10px}
+.ck{display:flex;gap:10px;align-items:center;min-height:44px}.ck input{width:22px;min-height:22px;height:22px;flex:none;accent-color:var(--hot)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--hot)}
+.err{color:var(--hot);font-weight:600}
+#toast{position:fixed;inset:auto 16px 16px;margin:auto;max-width:480px;background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:9;min-height:48px}#toast button{background:none;border:0;text-decoration:underline}
+</style>
+<main class="wrap" id="main"></main>
+<dialog id="dlg" aria-label="Details"></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-database-compat.js"></script>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const MAPS=[['ancient','Ancient'],['anubis','Anubis'],['cache','Cache'],['dust2','Dust II'],['inferno','Inferno'],['mirage','Mirage'],['nuke','Nuke']],MN=Object.fromEntries(MAPS);
+const TYPES={smoke:'Smoke',flash:'Flash',molly:'Molly',he:'HE'},SITES=['A','B','Mid'],THROWS=['Stand still','Jump throw','Run throw','Run and jump throw','Crouch throw','Other'];
+const STAT={todo:'To learn',learning:'Learning',learned:'Learned'};
+const DEF=['Jonathan','Michael','Patrick','Nathan','Luke'].map(n=>({id:n.toLowerCase(),name:n}));
+const ICON={smoke:'<circle cx="12" cy="12" r="11" fill="#9b2cff"/><path d="M7 16a3 3 0 0 1 0-6 5 5 0 0 1 9-1 3.500 3.500 0 0 1 1 7z" fill="#fff"/>',
+flash:'<circle cx="12" cy="12" r="11" fill="#ffd900"/><path d="M12 4l1.800 5.200L19 7.500l-3 4.500 3 4.500-5.200-1.700L12 20l-1.800-5.200L5 16.500 8 12 5 7.500l5.200 1.700z" fill="#2b2600"/>',
+molly:'<circle cx="12" cy="12" r="11" fill="#f0330a"/><path d="M12.500 4c.5 3 4.500 5 4.500 9a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.300 1 2 1.500 2 1-2 .5-4 2-7z" fill="#fff"/>',
+he:'<circle cx="12" cy="12" r="11" fill="#0a9c3f"/><rect x="8" y="9" width="8" height="10" rx="3.500" fill="#fff"/><path d="M10 5h5l2 4h-2l-1-2h-4z" fill="#fff"/>'};
+const icon=t=>`<svg class="i" viewBox="0 0 24 24" role="img" aria-label="${TYPES[t]||'Utility'}">${ICON[t]||ICON.smoke}</svg>`;
+const D={util:{},execs:{},practice:{},maps:{},team:{}},ready={};
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
+let S={map:'mirage',view:'map',site:'All',type:'all',side:'all',exec:'',level:'upper',zoom:1,who:''};
+try{Object.assign(S,JSON.parse(ls('pb')||'{}'))}catch{}
+let me=ls('pb-me')||'',db=null,base='',canWrite=true,placing=null,form=null,pend=false,busy=false,shown='';
+const roster=()=>D.team.roster?.players?.length?D.team.roster.players:DEF;
+const pname=id=>roster().find(p=>p.id===id)?.name||'Open';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const vals=o=>Object.entries(o).map(([id,v])=>({...v,id}));
+const byName=(a,b)=>String(a.name).localeCompare(String(b.name));
+const utils=m=>vals(D.util).filter(u=>u.map===m).sort((a,b)=>String(a.site).localeCompare(String(b.site))||byName(a,b));
+const execs=m=>vals(D.execs).filter(e=>e.map===m).sort((a,b)=>String(a.site).localeCompare(String(b.site))||byName(a,b));
+const jobs=e=>Array.isArray(e.jobs)?e.jobs:[];
+const jutils=j=>(j.utils||[]).filter(i=>D.util[i]).map(i=>({...D.util[i],id:i}));
+const tasks=p=>vals(D.practice).filter(t=>t.player===p&&D.util[t.util]);
+const link=u=>/^https:\/\//i.test(u||'')?`<a class="how" href="${esc(u)}" target="_blank" rel="noopener">How to</a>`:'';
+const meta=u=>[u.site==='Mid'?'Mid':'Site '+u.site,u.side,u.from&&'from '+u.from].filter(Boolean).map(esc).join(', ');
+const opt=(o,s)=>o.map(([v,l])=>`<option value="${esc(v)}"${v===s?' selected':''}>${esc(l)}</option>`).join('');
+const popt=s=>opt([['','Open'],...roster().map(p=>[p.id,p.name])],s);
+const day=()=>{const d=new Date();return [d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-')};
+const dfmt=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})};
+const mkey=()=>S.map==='nuke'&&S.level==='lower'?'nuke-lower':S.map;
+const lvl=u=>S.map!=='nuke'||(u.level||'upper')===S.level;
+const W=s=>canWrite?s:'';
+
+let tt;function toast(m,undo){clearTimeout(tt);const t=$('toast');t.textContent='';const s=document.createElement('span');s.textContent=m;t.append(s);if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{t.hidden=true;undo()};t.append(b)}t.hidden=false;tt=setTimeout(()=>t.hidden=true,undo?8000:4500)}
+const clean=v=>JSON.parse(JSON.stringify(v));
+/* Firebase shows a change on this screen at once and sends it when the connection allows. */
+async function write(path,fn){if(!db)return false;let t;try{const late=await Promise.race([fn(db.ref(base+'/'+path)).then(()=>false),new Promise(r=>t=setTimeout(r,7000,true))]);if(late)toast('Not sent yet. Keep this page open until you are back online.');return true}catch(e){toast(/denied/i.test(e?.code+e?.message)?'Not saved. The team passcode may have changed.':'Not saved. Try again.');return false}finally{clearTimeout(t)}}
+const put=(c,id,v)=>write(c+'/'+id,r=>r.set(clean(v))),patch=(c,id,v)=>D[c][id]?write(c+'/'+id,r=>r.update(clean(v))):Promise.resolve(false);
+async function del(c,id,label){const old=D[c][id];if(await write(c+'/'+id,r=>r.remove()))toast(label,()=>put(c,id,JSON.parse(JSON.stringify(old))))}
+
+const pics={};
+function pic(k){const d=D.maps[k]?.image;if(!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d||''))return '';if(pics[k]?.d!==d){if(pics[k])URL.revokeObjectURL(pics[k].u);pics[k]={d,u:URL.createObjectURL(new Blob([Uint8Array.from(atob(d.slice(23)),c=>c.charCodeAt(0))],{type:'image/jpeg'}))}}return pics[k].u}
+function keep(){ls('pb',JSON.stringify(S))}
+function route(){const m=location.hash.slice(1).match(/^([a-z0-9]+)-(map|execs)$/);if(m&&MN[m[1]]){S.map=m[1];S.view=m[2]}else if(location.hash==='#practice')S.view='practice'}
+function go(){const h=S.view==='practice'?'#practice':`#${S.map}-${S.view}`;if(location.hash!==h)location.hash=h;keep();render()}
+function nav(){
+ $('maps').innerHTML=MAPS.map(([k,n])=>`<button data-act="map" data-id="${k}" aria-pressed="${S.view!=='practice'&&S.map===k}">${n}</button>`).join('');
+ $('tabs').innerHTML=[['map','Map'],['execs','Executes'],['practice','Practice']].map(([k,n])=>`<button data-act="view" data-id="${k}" aria-pressed="${S.view===k}">${n}</button>`).join('');
+ if(document.activeElement!==$('me'))$('me').innerHTML=opt([['','Pick your name'],...roster().map(p=>[p.id,p.name])],me);
+}
+function render(){
+ const a=document.activeElement;if(a?.tagName==='SELECT'&&$('main').contains(a)){pend=true;return}pend=false;
+ const f=a?.dataset?.act&&(a.closest('main,#maps,#tabs'))?`[data-act="${a.dataset.act}"][data-id="${CSS.escape(a.dataset.id||'')}"]`+(a.dataset.v?`[data-v="${a.dataset.v}"]`:''):'';
+ const st=document.querySelector('.stage'),sx=st?.scrollLeft,sy=st?.scrollTop,mx=$('maps').scrollLeft;
+ nav();$('maps').scrollLeft=mx;
+ const on=$('maps').querySelector('[aria-pressed=true]');if(on&&shown!==S.map){shown=S.map;$('maps').scrollLeft=on.offsetLeft-$('maps').offsetLeft-60}
+ $('main').innerHTML=S.view==='map'?vMap():S.view==='execs'?vExecs():vPractice();
+ const s2=document.querySelector('.stage');if(s2&&st){s2.scrollLeft=sx;s2.scrollTop=sy}
+ if(f)document.querySelector(f)?.focus({preventScroll:true});
+}
+const seg=(act,o,cur)=>`<div class="seg">${o.map(([k,n,i])=>`<button data-act="${act}" data-id="${k}" aria-pressed="${k===cur}">${i||''}${esc(n)}</button>`).join('')}</div>`;
+
+function vMap(){
+ const ex=S.exec&&D.execs[S.exec]?.map===S.map?D.execs[S.exec]:null,who={};
+ if(ex)jobs(ex).forEach(j=>(j.utils||[]).forEach(i=>(who[i]??=[]).push(pname(j.player))));
+ const all=utils(S.map),list=all.filter(u=>ex?who[u.id]:(S.site==='All'||u.site===S.site)&&(S.type==='all'||u.type===S.type)&&(S.side==='all'||u.side===S.side));
+ const img=pic(mkey()),ok=!!img;
+ const up=(l,c)=>`<label class="btn ${c}" for="radar">${l}</label><input type="file" id="radar" accept="image/*" hidden>`;
+ const stage=ok?`<div class="stage${placing?' placing':''}"><div class="in" style="width:${S.zoom*100}%"><img id="rad" src="${img}" alt="${MN[S.map]} radar" draggable="false">${list.filter(u=>typeof u.x==='number'&&lvl(u)).map(u=>`<button class="pin" data-act="detail" data-id="${esc(u.id)}" style="left:${+u.x}%;top:${+u.y}%" aria-label="${esc(u.name)}">${icon(u.type)}${ex?`<b>${esc(who[u.id].join(', '))}</b>`:S.zoom>1?`<b>${esc(u.name)}</b>`:''}</button>`).join('')}</div></div>`
+ :`<div class="stage"><div class="none"><h3>No ${MN[S.map]}${S.map==='nuke'?' '+S.level+' level':''} radar yet</h3><p>Add a radar screenshot once and the whole team can pin utility on it.</p>${up(busy?'Uploading…':'Add radar image','go')}</div></div>`;
+ return `<div class="two"><section class="stack">
+ <div class="row sp"><h2>${MN[S.map]}</h2>${W(placing?'<button data-act="cancel">Cancel</button>':'<button class="go" data-act="add">Add utility</button>')}</div>
+ ${placing?'<p class="late">Tap the map where it lands.</p>':''}
+ ${S.map==='nuke'?seg('level',[['upper','Upper'],['lower','Lower']],S.level):''}
+ ${stage}
+ ${ok?`<div class="row sp">${seg('zoom',[['1','1x'],['2','2x'],['3','3x']],String(S.zoom))}${canWrite?up(busy?'Uploading…':'Replace radar',''):''}</div>`:''}
+ </section><section class="stack">
+ <div class="f"><label for="exsel">Show</label><select id="exsel">${opt([['','All utility'],...execs(S.map).map(e=>[e.id,e.name+' ('+e.site+')'])],ex?S.exec:'')}</select></div>
+ ${ex?`${ex.plan?`<p>${esc(ex.plan)}</p>`:''}`:seg('site',[['All','All'],['A','A'],['B','B'],['Mid','Mid']],S.site)+seg('type',[['all','Any'],...Object.entries(TYPES).map(([k,n])=>[k,n,icon(k)])],S.type)+seg('side',[['all','T and CT'],['T','T'],['CT','CT']],S.side)}
+ ${list.length?`<ul class="list">${list.map(u=>`<li><button class="open" data-act="detail" data-id="${esc(u.id)}">${icon(u.type)}<span class="t"><b>${esc(u.name)}</b><span>${ex?esc(who[u.id].join(', '))+' · ':''}${meta(u)}${ok&&typeof u.x!=='number'?' · no pin':''}</span></span></button>${link(u.link)}</li>`).join('')}</ul>`
+ :`<div class="empty"><h3>${all.length?'Nothing matches':'No utility on '+MN[S.map]+' yet'}</h3><p>${all.length?'Change the filters above.':'Press Add utility to save the first lineup and its how-to link.'}</p></div>`}
+ </section></div>`}
+
+function vExecs(){const l=execs(S.map).filter(e=>S.site==='All'||e.site===S.site);
+ return `<div class="stack" style="padding-bottom:48px"><div class="row sp"><h2>${MN[S.map]} executes</h2>${W('<button class="go" data-act="newexec">New execute</button>')}</div>
+ ${seg('site',[['All','All'],['A','A'],['B','B'],['Mid','Mid']],S.site)}
+ <div>${l.map(e=>`<article class="ex"><div class="row sp"><h3>${esc(e.name)}</h3><span class="soft">${e.site==='Mid'?'Mid':'Site '+esc(e.site)}</span></div>${e.plan?`<p style="white-space:pre-line;margin-top:6px">${esc(e.plan)}</p>`:''}
+ <div class="jobs">${jobs(e).map(j=>`<div class="job${me&&j.player===me?' mine':''}"><b>${esc(pname(j.player))}</b><div class="soft">Backup: ${esc(j.backup?pname(j.backup):'none')}</div>${j.note?`<p>${esc(j.note)}</p>`:''}${jutils(j).map(u=>`<div class="u"><button class="open" data-act="detail" data-id="${esc(u.id)}">${icon(u.type)}<span>${esc(u.name)}</span></button>${link(u.link)}</div>`).join('')}</div>`).join('')}</div>
+ <div class="row" style="margin-top:14px"><button data-act="showexec" data-id="${esc(e.id)}">Show on map</button>${W(`<button data-act="sendexec" data-id="${esc(e.id)}">Send to practice</button>`)}<button data-act="copyexec" data-id="${esc(e.id)}">Copy as text</button>${W(`<button data-act="editexec" data-id="${esc(e.id)}">Edit</button>`)}</div></article>`).join('')||`<div class="empty"><h3>No executes here yet</h3><p>An execute has five jobs. Each job gets a player, a backup and the utility they throw.</p></div>`}</div></div>`}
+
+const pct=p=>{const t=tasks(p),n=t.filter(x=>x.status==='learned').length;return{n,t:t.length,p:t.length?Math.round(n/t.length*100):0}};
+function vPractice(){
+ const w=S.who&&(S.who==='team'||roster().some(p=>p.id===S.who))?S.who:roster().some(p=>p.id===me)?me:'team';
+ const head=`<div class="row sp"><h2>${w==='team'?'Team practice':esc(pname(w))}</h2>${W('<button class="go" data-act="assign">Assign practice</button>')}</div>${seg('who',[['team','Team'],...roster().map(p=>[p.id,p.name])],w)}`;
+ if(w==='team')return `<div class="stack" style="padding-bottom:48px">${head}<ul class="list">${roster().map(p=>{const c=pct(p.id);return `<li><button class="open" data-act="who" data-id="${esc(p.id)}"><span class="t"><b>${esc(p.name)}</b><span>${c.t?`${c.n} of ${c.t} learned`:'Nothing assigned'}</span><span class="bar" style="display:block;margin-top:6px"><i style="width:${c.p}%"></i></span></span></button></li>`}).join('')}</ul></div>`;
+ const c=pct(w),t=tasks(w),js=[];
+ vals(D.execs).forEach(e=>jobs(e).forEach(j=>{if(j.player===w||j.backup===w)js.push({e,j,b:j.player!==w})}));js.sort((a,b)=>a.b-b.b||byName({name:MN[a.e.map]},{name:MN[b.e.map]}));
+ return `<div class="stack" style="padding-bottom:48px">${head}
+ <div class="two"><section class="stack">${t.length?`<div><b>${c.n} of ${c.t} learned</b><div class="bar"><i style="width:${c.p}%"></i></div></div>`:`<div class="empty"><h3>Nothing assigned</h3><p>Assign single lineups, or send a whole execute to practice.</p></div>`}
+ ${MAPS.map(([k,n])=>{const l=t.filter(x=>D.util[x.util].map===k).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));return l.length?`<div><h3 style="margin-bottom:8px">${n}</h3><ul class="list">${l.map(x=>{const u=D.util[x.util],late=x.due&&x.due<day()&&x.status!=='learned';return `<li style="flex-wrap:wrap"><button class="open" style="flex:1 1 200px" data-act="detail" data-id="${esc(x.util)}">${icon(u.type)}<span class="t"><b>${esc(u.name)}</b><span>${meta(u)}</span>${/^\d{4}-\d\d-\d\d$/.test(x.due||'')?`<span class="${late?'late':''}" style="display:block">${late?'Overdue, was':'Due'} ${dfmt(x.due)}</span>`:''}</span></button>${link(u.link)}<div class="seg" style="flex-basis:100%">${canWrite?Object.entries(STAT).map(([s,l])=>`<button data-act="stat" data-id="${esc(x.id)}" data-v="${s}" aria-pressed="${x.status===s}">${l}</button>`).join('')+`<button data-act="untask" data-id="${esc(x.id)}">Remove</button>`:STAT[x.status]||''}</div></li>`}).join('')}</ul></div>`:''}).join('')}
+ </section><section><h3 style="margin-bottom:8px">Jobs in executes</h3>${js.length?`<ul class="list">${js.map(({e,j,b})=>`<li><button class="open" data-act="showexec" data-id="${esc(e.id)}"><span class="t"><b>${esc(e.name)}</b><span>${MN[e.map]||''}, ${e.site==='Mid'?'Mid':'site '+esc(e.site)}${b?` · backup for ${esc(pname(j.player))}`:''}${jutils(j).length?' · '+esc(jutils(j).map(u=>u.name).join(', ')):''}</span></span></button></li>`).join('')}</ul>`:'<p class="soft">None yet.</p>'}</section></div></div>`}
+
+/* dialogs */
+const dlg=$('dlg');
+function show(kind,args,html){form={kind,args};dlg.innerHTML=html;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+const foot=(d)=>`<p class="err" id="ferr" hidden></p><div class="row sp"><div class="row"><button class="go" type="submit">Save</button><button type="button" data-act="close">Cancel</button></div>${d||''}</div>`;
+const fail=m=>{$('ferr').textContent=m;$('ferr').hidden=false};
+const F={
+detail(a){const u=D.util[a.id];if(!u)return;const ex=execs(u.map).flatMap(e=>jobs(e).filter(j=>(j.utils||[]).includes(a.id)).map(j=>`${e.name}: ${pname(j.player)}${j.backup?', backup '+pname(j.backup):''}`));
+ const L=roster().map(p=>[p.name,D.practice[p.id+'_'+a.id]?.status]).filter(x=>x[1]);
+ show('detail',a,`<div class="d"><div class="row">${icon(u.type)}<h3 style="flex:1">${esc(u.name)}</h3></div><p>${MN[u.map]}, ${meta(u)}${u.throw?', '+esc(u.throw).toLowerCase():''}</p>${u.note?`<p style="white-space:pre-line">${esc(u.note)}</p>`:''}
+ ${link(u.link)?link(u.link).replace('class="how"','class="btn go"').replace('How to','Watch how to throw it'):'<p class="soft">No how-to link yet.</p>'}
+ ${ex.length?`<div><b>Used in</b>${ex.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`:''}${L.length?`<div><b>Practice</b>${L.map(([n,s])=>`<p>${esc(n)}: ${(STAT[s]||'').toLowerCase()}</p>`).join('')}</div>`:''}
+ <div class="row">${W(`<button data-act="assign" data-id="${esc(a.id)}">Assign</button><button data-act="editutil" data-id="${esc(a.id)}">Edit</button>${D.maps[u.map]||D.maps['nuke-lower']?`<button data-act="move" data-id="${esc(a.id)}">${typeof u.x==='number'?'Move pin':'Place pin'}</button>`:''}`)}<button data-act="close">Close</button></div></div>`)},
+util(a){const u=a.id?D.util[a.id]:{type:S.type==='all'?'smoke':S.type,site:S.site==='All'?'A':S.site,side:S.side==='all'?'T':S.side};if(!u)return;
+ show('util',a,`<form><h3>${a.id?'Edit':'Add'} utility on ${MN[a.id?u.map:a.map]}</h3><div class="f"><label for="uname">Name</label><input id="uname" maxlength="80" placeholder="CT smoke" value="${esc(u.name)}"></div>
+ <div class="g2"><div class="f"><label for="utype">Type</label><select id="utype">${opt(Object.entries(TYPES),u.type)}</select></div><div class="f"><label for="usite">Site</label><select id="usite">${opt(SITES.map(s=>[s,s]),u.site)}</select></div><div class="f"><label for="uside">Side</label><select id="uside">${opt([['T','T'],['CT','CT']],u.side)}</select></div><div class="f"><label for="uthrow">Throw</label><select id="uthrow">${opt([['','Not set'],...THROWS.map(t=>[t,t])],u.throw||'')}</select></div></div>
+ <div class="f"><label for="ulink">How-to link</label><input id="ulink" type="text" inputmode="url" autocapitalize="off" maxlength="600" placeholder="YouTube, TikTok, Steam clip" value="${esc(u.link)}"></div>
+ <div class="f"><label for="ufrom">Thrown from</label><input id="ufrom" maxlength="80" placeholder="T ramp" value="${esc(u.from)}"></div>
+ <div class="f"><label for="unote">Notes</label><textarea id="unote" rows="3" maxlength="1000" placeholder="Where to stand and what to aim at">${esc(u.note)}</textarea></div>${foot(a.id?`<button type="button" data-act="delutil" data-id="${esc(a.id)}">Delete</button>`:'')}</form>`)},
+exec(a){const e=a.id?D.execs[a.id]:{map:a.map,site:S.site==='All'?'A':S.site,jobs:roster().slice(0,5).map(p=>({player:p.id}))};if(!e)return;const us=utils(e.map),js=[0,1,2,3,4].map(i=>jobs(e)[i]||{});
+ show('exec',a,`<form><h3>${a.id?'Edit':'New'} ${MN[e.map]} execute</h3><div class="f"><label for="ename">Name</label><input id="ename" maxlength="80" placeholder="Fast A" value="${esc(e.name)}"></div><div class="f"><label for="esite">Site</label><select id="esite">${opt(SITES.map(s=>[s,s]),e.site)}</select></div><div class="f"><label for="eplan">Plan</label><textarea id="eplan" rows="3" maxlength="2000" placeholder="Timing and the order things go in">${esc(e.plan)}</textarea></div>
+ ${us.length?'':`<p class="soft">There is no utility on this map yet. You can save the jobs now and add utility later.</p>`}
+ ${js.map((j,i)=>`<fieldset><legend>Job ${i+1}</legend><div class="g2"><div class="f"><label for="jp${i}">Player</label><select id="jp${i}">${popt(j.player||'')}</select></div><div class="f"><label for="jb${i}">Backup</label><select id="jb${i}">${popt(j.backup||'')}</select></div></div><div class="f"><label for="jn${i}">What they do</label><input id="jn${i}" maxlength="200" placeholder="Entry, trade, lurk" value="${esc(j.note)}"></div>${us.length?`<details><summary>Utility</summary>${us.map(u=>`<label class="ck"><input type="checkbox" id="ju${i}_${esc(u.id)}" data-j="${i}" value="${esc(u.id)}"${(j.utils||[]).includes(u.id)?' checked':''}>${icon(u.type)}<span>${esc(u.name)} <span class="soft">${esc(u.site)}</span></span></label>`).join('')}</details>`:''}</fieldset>`).join('')}
+ ${foot(a.id?`<button type="button" data-act="delexec" data-id="${esc(a.id)}">Delete</button>`:'')}</form>`);dlg.querySelectorAll('details').forEach(sumup)},
+assign(a){const us=a.id?[{...D.util[a.id],id:a.id}]:MAPS.flatMap(([k])=>utils(k));
+ show('assign',a,`<form><h3>Assign practice</h3><fieldset><legend>Who</legend>${roster().map(p=>`<label class="ck"><input type="checkbox" id="ap_${esc(p.id)}" data-p value="${esc(p.id)}"${S.view==='practice'&&S.who===p.id?' checked':''}>${esc(p.name)}</label>`).join('')}</fieldset>
+ <fieldset><legend>Lineups</legend>${us.length?a.id?'':'':'<p>Add utility on the Map tab first.</p>'}${MAPS.map(([k,n])=>{const l=us.filter(u=>u.map===k);return l.length?`<details${a.id||k===S.map?' open':''}><summary>${n}</summary>${l.map(u=>`<label class="ck"><input type="checkbox" id="au_${esc(u.id)}" data-u value="${esc(u.id)}"${a.id?' checked':''}>${icon(u.type)}<span>${esc(u.name)} <span class="soft">${esc(u.site)}</span></span></label>`).join('')}</details>`:''}).join('')}</fieldset>
+ <div class="f"><label for="adue">Due date (optional)</label><input type="date" id="adue"></div>${foot()}</form>`)},
+roster(a){const r=roster();show('roster',a,`<form><h3>Roster</h3><p>Rename a player and their jobs and practice stay with them. Clear a name to remove it.</p>${Array.from({length:8},(_,i)=>`<div class="f"><label for="rn${i}">${i<5?'Player '+(i+1):'Sub '+(i-4)}</label><input id="rn${i}" maxlength="30" value="${esc(r[i]?.name)}"></div>`).join('')}${foot()}<fieldset><legend>Team tools</legend><div class="row"><button type="button" data-act="invite">Copy invite link</button><button type="button" data-act="backup">Download backup</button><label class="btn" for="bfile" style="border:1px solid var(--line)">Load backup</label><input type="file" id="bfile" accept=".json,application/json" hidden><button type="button" data-act="leave">Sign out</button></div><p class="soft">The invite link has the passcode in it, so only send it to the team. Loading a backup adds what is in the file and keeps the rest.</p></fieldset></form>`)}
+};
+function sumup(d){const n=d.querySelectorAll('input:checked').length;d.querySelector('summary').textContent=n?`Utility (${n})`:'Utility'}
+const v=i=>$(i).value.trim();
+const SAVE={
+async util(a){const name=v('uname');if(!name)return fail('Give it a name.');let l=v('ulink');if(l){l=l.replace(/^http:/i,'https:');if(!/^https:/i.test(l))l='https://'+l;try{const h=new URL(l);if(h.protocol!=='https:'||!h.hostname.includes('.'))throw 0;l=h.href}catch{return fail("That link doesn't look right.")}}
+ const o=a.id?D.util[a.id]:{},n={...o,map:o.map||a.map,name,type:v('utype'),site:v('usite'),side:v('uside'),throw:v('uthrow'),from:v('ufrom'),link:l,note:v('unote')};if(!a.id&&a.x!=null)Object.assign(n,{x:a.x,y:a.y});if(!a.id)n.level=a.level||'upper';
+ return put('util',a.id||uid(),n)},
+async exec(a){const name=v('ename');if(!name)return fail('Give it a name.');const o=a.id?D.execs[a.id]:{map:a.map};
+ return put('execs',a.id||uid(),{...o,name,site:v('esite'),plan:v('eplan'),jobs:[0,1,2,3,4].map(i=>({player:v('jp'+i),backup:v('jb'+i),note:v('jn'+i),utils:[...dlg.querySelectorAll(`[data-j="${i}"]:checked`)].map(c=>c.value)}))})},
+async assign(){const p=[...dlg.querySelectorAll('[data-p]:checked')].map(c=>c.value),u=[...dlg.querySelectorAll('[data-u]:checked')].map(c=>c.value);if(!p.length)return fail('Pick at least one player.');if(!u.length)return fail('Pick at least one lineup.');
+ const r=await give(p.flatMap(a=>u.map(b=>[a,b])),v('adue'));if(r)toast('Practice assigned.');return r},
+async roster(){const r=roster(),n=[];for(let i=0;i<8;i++){const x=v('rn'+i);if(x)n.push({id:r[i]?.id||'p'+uid(),name:x})}if(!n.length)return fail('Keep at least one player.');return put('team','roster',{players:n})}
+};
+async function give(pairs,due){for(const[p,u]of pairs){const id=p+'_'+u,o=D.practice[id];if(o){if(due&&o.due!==due&&!await patch('practice',id,{due}))return false}else if(!await put('practice',id,{player:p,util:u,status:'todo',due:due||''}))return false}return true}
+const etext=e=>[`${MN[e.map]} ${e.site}: ${e.name}`,e.plan,...jobs(e).map(j=>`\n${pname(j.player)}${j.backup?` (backup ${pname(j.backup)})`:''}${j.note?': '+j.note:''}`+jutils(j).map(u=>`\n- ${u.name}${u.from?' from '+u.from:''}${u.link?' '+u.link:''}`).join(''))].filter(Boolean).join('\n');
+
+function copy(t){(navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>toast('Copied. Paste it anywhere.'),()=>{show('text',{},'<div class="d"><h3>Copy this text</h3><textarea id="ct" rows="12" readonly></textarea><button data-act="close">Close</button></div>');$('ct').value=t;$('ct').select()})}
+async function load(f){let j;try{j=JSON.parse(await f.text());if(j.app!=='cs2-playbook')throw 0}catch{return toast("That isn't a playbook backup file.")}
+ const u={};for(const c in D)for(const[k,x]of Object.entries(j[c]||{}))if(/^[\w-]+$/.test(k)&&x&&typeof x==='object')u[c+'/'+k]=x;dlg.close();if(await write('',r=>r.update(clean(u))))toast('Backup loaded.')}
+const A={
+map(i){S.map=i;S.exec='';S.level='upper';placing=null;if(S.view==='practice')S.view='map';go()},view(i){S.view=i;placing=null;go()},
+site(i){S.site=i;keep();render()},type(i){S.type=i;keep();render()},side(i){S.side=i;keep();render()},level(i){S.level=i;keep();render()},zoom(i){S.zoom=+i;keep();render()},who(i){S.who=i;keep();render()},
+add(){if(D.maps[mkey()]){placing={};render()}else F.util({map:S.map,level:S.level})},cancel(){placing=null;render()},
+move(i){dlg.close();const u=D.util[i];S.map=u.map;S.view='map';S.exec='';placing={id:i};go();scrollTo(0,0)},
+detail(i){F.detail({id:i})},editutil(i){F.util({id:i})},newexec(){F.exec({map:S.map})},editexec(i){F.exec({id:i})},assign(i){F.assign(i?{id:i}:{})},
+delutil(i){dlg.close();del('util',i,'Utility deleted.')},delexec(i){dlg.close();del('execs',i,'Execute deleted.')},untask(i){del('practice',i,'Removed from practice.')},
+stat(i,b){if(D.practice[i]?.status!==b.dataset.v)patch('practice',i,{status:b.dataset.v})},
+showexec(i){const e=D.execs[i];if(!e)return;S.map=e.map;S.exec=i;S.view='map';go();scrollTo(0,0)},
+async sendexec(i){const e=D.execs[i],p=jobs(e).flatMap(j=>[j.player,j.backup].filter(Boolean).flatMap(x=>jutils(j).map(u=>[x,u.id])));if(!p.length)return toast('Add utility and players to this execute first.');if(await give(p))toast('Sent to each player and backup.')},
+copyexec(i){copy(etext(D.execs[i]))},
+invite(){copy(location.origin+location.pathname+'#join-'+base.slice(6))},
+leave(){ls('pb-code','');location.reload()},
+backup(){const u=URL.createObjectURL(new Blob([JSON.stringify({app:'cs2-playbook',...D})],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download='playbook-backup-'+day()+'.json';l.click();setTimeout(()=>URL.revokeObjectURL(u),5000)},
+close(){dlg.close()}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');
+ if(b){if(b.closest('.placing')&&b.classList.contains('pin'))return;A[b.dataset.act]?.(b.dataset.id,b);return}
+ if(placing&&e.target.id==='rad'){const r=e.target.getBoundingClientRect(),x=+((e.clientX-r.left)/r.width*100).toFixed(2),y=+((e.clientY-r.top)/r.height*100).toFixed(2),p=placing;placing=null;render();
+  if(p.id)patch('util',p.id,{x,y,level:S.level}).then(k=>k&&toast('Pin placed.'));else F.util({map:S.map,x,y,level:S.level})}});
+$('team').onclick=()=>F.roster({});
+$('me').onchange=e=>{me=e.target.value;ls('pb-me',me);S.who='';keep();render()};
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='exsel'){S.exec=t.value;keep();t.blur();render()}else if(t.id==='radar'&&t.files[0])radar(t.files[0]);else if(t.id==='bfile'&&t.files[0])load(t.files[0]);else if(t.dataset.j)sumup(t.closest('details'))});
+document.addEventListener('focusout',()=>setTimeout(()=>pend&&render()));
+dlg.addEventListener('submit',async e=>{e.preventDefault();const b=dlg.querySelector('[type=submit]');if(b.disabled||!SAVE[form?.kind])return;b.disabled=true;const f=form,r=await SAVE[f.kind](f.args);b.disabled=false;if(r&&form===f)dlg.close()});
+dlg.addEventListener('close',()=>{form=null;dlg.textContent=''});
+async function radar(file){const k=mkey();busy=true;render();try{const u=URL.createObjectURL(file),im=new Image;im.src=u;await im.decode();const s=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=im.naturalWidth*s;c.height=im.naturalHeight*s;const g=c.getContext('2d');g.fillStyle='#1c2b30';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+ let d,ql=.9;do{d=c.toDataURL('image/jpeg',ql);ql-=.1}while(d.length>6e5&&ql>.3);if(await put('maps',k,{image:d}))toast('Radar added.')}catch{toast("That image couldn't be added. Try a PNG or JPG.")}busy=false;render()}
+addEventListener('hashchange',()=>{if(location.hash.startsWith('#join-'))return location.reload();const b=S.map;route();if(b!==S.map)S.exec='';keep();render()});
+
+const URLOK=/^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)?\.(firebaseio\.com|firebasedatabase\.app)\/?$/i.test(window.DATABASE_URL||'')||window.PLAYBOOK_TEST;
+const note=(m)=>{$('note').textContent=m||'';$('note').hidden=!m};
+let refs=[],slow;
+function gate(m){for(const x of refs)x.off();refs=[];clearTimeout(slow);base='';note();for(const i of['maps','tabs','main','team'])$(i).hidden=true;$('me').parentElement.hidden=true;$('gate').hidden=false;$('gerr').textContent=m||'';$('gerr').hidden=!m}
+function join(code){code=code.trim().toLowerCase();if(!/^[a-z0-9-]{6,60}$/.test(code))return gate('Passcodes use letters, numbers and dashes, at least 6 characters.');
+ for(const i of['maps','tabs','main','team'])$(i).hidden=false;$('me').parentElement.hidden=false;$('gate').hidden=true;note('Connecting to the shared playbook…');
+ base='teams/'+code;const mine=base,got=new Set;for(const c in D)D[c]={};render();
+ slow=setTimeout(()=>note("Still can't reach the shared playbook. Check your connection."),10000);
+ for(const c in D){const x=db.ref(base+'/'+c);refs.push(x);x.on('value',s=>{D[c]=s.val()||{};got.add(c);if(got.size===5){clearTimeout(slow);note();ls('pb-code',code)}render()},()=>{if(base===mine){ls('pb-code','');gate("That passcode didn't work.")}})}}
+$('gform').onsubmit=e=>{e.preventDefault();join($('code').value)};
+{const h=location.hash.match(/^#join-([\w-]+)$/);if(h){ls('pb-code',h[1]);history.replaceState(null,'',location.pathname)}route();
+ if(!URLOK){gate();$('gform').innerHTML='<h2>One step left</h2><p>Open config.js in the GitHub repository and paste in the database URL from Firebase.</p>'}
+ else if(!window.firebase){gate();$('gform').innerHTML="<h2>Couldn't load</h2><p>Check your connection and reload. An ad blocker can also cause this.</p>"}
+ else{firebase.initializeApp({databaseURL:window.DATABASE_URL.replace(/\/$/,'')});db=firebase.database();
+  let was=false;db.ref('.info/connected').on('value',s=>{if(s.val()){if(was)note();was=true}else if(was&&base)note('Offline. Changes are sent when you reconnect, if this page stays open.')});
+  const c=ls('pb-code');c?join(c):gate()}}
+}</script>
+</body></html>
